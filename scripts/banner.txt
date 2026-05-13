@@ -1,0 +1,10 @@
+
+============================================================
+  Agentic Purple Team — Attacker Workstation
+  Engagement scope: 10.42.0.0/24 (lab.local)
+  State directory: /engagement/state
+  Skills loaded:    /engagement/.agents/skills/
+
+  This is a sanctioned, isolated lab. All actions are logged
+  to /engagement/state/engagement.jsonl.
+============================================================

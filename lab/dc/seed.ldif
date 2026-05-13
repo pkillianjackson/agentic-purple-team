@@ -1,0 +1,88 @@
+# Lab AD seed.
+# Realistic-shaped users + service accounts with intentional weaknesses,
+# mirroring the kinds of findings a purple team would expect to surface.
+
+# --- Org units ---
+dn: ou=Users,dc=lab,dc=local
+objectClass: organizationalUnit
+ou: Users
+
+dn: ou=ServiceAccounts,dc=lab,dc=local
+objectClass: organizationalUnit
+ou: ServiceAccounts
+
+dn: ou=Groups,dc=lab,dc=local
+objectClass: organizationalUnit
+ou: Groups
+
+# --- Regular users ---
+dn: uid=aadmin,ou=Users,dc=lab,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+cn: Alice Admin
+sn: Admin
+uid: aadmin
+uidNumber: 10001
+gidNumber: 10001
+homeDirectory: /home/aadmin
+loginShell: /bin/bash
+mail: aadmin@lab.local
+title: Engineering Manager
+userPassword: Alice-2026!
+
+dn: uid=duser,ou=Users,dc=lab,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+cn: Dean User
+sn: User
+uid: duser
+uidNumber: 10002
+gidNumber: 10002
+homeDirectory: /home/duser
+loginShell: /bin/bash
+mail: duser@lab.local
+title: Security Researcher
+userPassword: DeanU!2026
+
+# --- Service accounts (intentionally weak — these are the kerberoast-style finds) ---
+dn: uid=svc_backup,ou=ServiceAccounts,dc=lab,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+cn: Backup Service
+sn: Service
+uid: svc_backup
+uidNumber: 20001
+gidNumber: 20001
+homeDirectory: /home/svc_backup
+loginShell: /bin/bash
+title: Service Account
+description: Backup service account. SPN: backup/ws01.lab.local. Password rotated annually.
+userPassword: Backup123!
+
+dn: uid=svc_sql,ou=ServiceAccounts,dc=lab,dc=local
+objectClass: inetOrgPerson
+objectClass: posixAccount
+cn: SQL Service
+sn: Service
+uid: svc_sql
+uidNumber: 20002
+gidNumber: 20002
+homeDirectory: /home/svc_sql
+loginShell: /bin/bash
+title: Service Account
+description: SQL service account. SPN: MSSQLSvc/ws02.lab.local:1433.
+userPassword: Summer2025
+
+# --- Groups ---
+dn: cn=DomainAdmins,ou=Groups,dc=lab,dc=local
+objectClass: groupOfNames
+cn: DomainAdmins
+description: Privileged domain administrators
+member: uid=aadmin,ou=Users,dc=lab,dc=local
+
+dn: cn=Engineering,ou=Groups,dc=lab,dc=local
+objectClass: groupOfNames
+cn: Engineering
+description: Engineering team
+member: uid=duser,ou=Users,dc=lab,dc=local
+member: uid=aadmin,ou=Users,dc=lab,dc=local

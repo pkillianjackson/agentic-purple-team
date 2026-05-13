@@ -1,0 +1,88 @@
+# Lab network: 10.42.0.0/24
+# All containers are isolated on the `lab` bridge; they cannot reach the
+# attacker's host network and the host cannot reach them except via the
+# `attacker` container (which is the only sanctioned entry point).
+#
+# Hostnames:
+#   attacker.lab.local  10.42.0.10  - operator workstation
+#   dc.lab.local        10.42.0.20  - "domain controller" (LDAP)
+#   ws01.lab.local      10.42.0.30  - member workstation #1 (weak SSH creds)
+#   ws02.lab.local      10.42.0.31  - member workstation #2 (lateral target)
+
+networks:
+  lab:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.42.0.0/24
+
+services:
+  dc:
+    image: osixia/openldap:1.5.0
+    container_name: lab-dc
+    hostname: dc.lab.local
+    environment:
+      LDAP_ORGANISATION: "Lab Corp"
+      LDAP_DOMAIN: "lab.local"
+      LDAP_BASE_DN: "dc=lab,dc=local"
+      LDAP_ADMIN_PASSWORD: "P@ssw0rd2026!"
+      LDAP_CONFIG_PASSWORD: "config-password"
+      LDAP_TLS: "false"
+      LDAP_READONLY_USER: "true"
+      LDAP_READONLY_USER_USERNAME: "readonly"
+      LDAP_READONLY_USER_PASSWORD: "readonly"
+    volumes:
+      - ./dc/seed.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-seed.ldif:ro
+    networks:
+      lab:
+        ipv4_address: 10.42.0.20
+        aliases:
+          - dc.lab.local
+    command: ["--copy-service"]
+
+  ws01:
+    build: ./ws01
+    container_name: lab-ws01
+    hostname: ws01.lab.local
+    networks:
+      lab:
+        ipv4_address: 10.42.0.30
+        aliases:
+          - ws01.lab.local
+    depends_on:
+      - dc
+
+  ws02:
+    build: ./ws01
+    container_name: lab-ws02
+    hostname: ws02.lab.local
+    environment:
+      WS_ROLE: "ws02"
+    networks:
+      lab:
+        ipv4_address: 10.42.0.31
+        aliases:
+          - ws02.lab.local
+    depends_on:
+      - dc
+
+  attacker:
+    build: ./attacker
+    container_name: lab-attacker
+    hostname: attacker.lab.local
+    tty: true
+    stdin_open: true
+    volumes:
+      - ../state:/engagement/state
+      - ../.agents:/engagement/.agents:ro
+      - ../scripts:/engagement/scripts:ro
+    working_dir: /engagement
+    networks:
+      lab:
+        ipv4_address: 10.42.0.10
+        aliases:
+          - attacker.lab.local
+    depends_on:
+      - dc
+      - ws01
+      - ws02

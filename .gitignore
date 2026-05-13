@@ -1,0 +1,15 @@
+# macOS
+.DS_Store
+
+# Editors
+.idea/
+.vscode/
+*.swp
+
+# Demo runtime artifacts produced inside state/ during an engagement.
+# The seeded files (assets.json, credentials.json, empty engagement.jsonl,
+# README.md) are checked in; live findings are not.
+state/report.md
+
+# Docker build cache (none expected in-tree, but be safe)
+**/.docker/
